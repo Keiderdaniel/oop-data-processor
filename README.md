@@ -78,10 +78,12 @@ You can build and run this project using Docker (no local Python installation re
 ```text
 OOP_DATA_PROCESSOR/
 ├── .github/workflows/   # CI/CD pipeline (GitHub Actions)
-├── logs/                # Generated logs
-├── output_data/         # Processed output files
+├── logs/                # Generated logs (ignored by git)
+├── output_data/         # Processed output files (ignored by git)
 ├── samples/             # Example input files
 ├── tests/               # Pytest automated tests
+│   └── fixtures/        # Controlled test data
+├── .dockerignore
 ├── .gitignore
 ├── Dockerfile
 ├── main.py              # CLI entry point
