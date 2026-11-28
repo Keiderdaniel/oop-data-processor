@@ -4,7 +4,6 @@ __pycache__/
 *$py.class
 
 # Virtual Environments
-
 .venv/
 venv/
 env/
@@ -27,7 +26,7 @@ __logs__/
 !tests/fixtures/*.txt
 !tests/fixtures/*.csv
 !tests/fixtures/*.json
-!test/fixtures/*.xlsx
+!tests/fixtures/*.xlsx
 
 # IDE and OS files
 

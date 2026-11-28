@@ -9,7 +9,7 @@ COPY requirements.txt .
 # 4. Install the dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy the rest of yout project files into the container
+# 5. Copy the rest of your project files into the container
 COPY . .
 
 # 6. Set the entrypoint so the container acts like the CLI

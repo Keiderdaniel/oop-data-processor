@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from main import main
 
-def test_cli_sucess_exit_code(monkeypatch, tmp_path) -> None:
+def test_cli_success_exit_code(monkeypatch, tmp_path) -> None:
     """Test that the CLI returns exit code 0 on success."""
     output_file = tmp_path / "out.txt"
     monkeypatch.setattr('sys.argv', [

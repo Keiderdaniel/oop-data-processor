@@ -133,7 +133,7 @@ class CsvProcessor(BaseProcessor):
                     totals[category] = value
             except KeyError as e:
                 logging.warning(f'Missing required column in CSV: {e}')
-                raise KeyError(f'Invalid error for {e}')
+                raise KeyError(f'Missing required column: {e}')
             except ValueError:
                 logging.warning(f'Invalid value found for item {item}')
                 continue
