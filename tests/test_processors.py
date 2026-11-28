@@ -1,10 +1,11 @@
 import sys
 import pytest
+import json
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from processors import TxtProcessor, CsvProcessor
+from processors import TxtProcessor, CsvProcessor, JsonProcessor, ExcelProcessor
 
 def test_txt_processor_cleans_data(tmp_path: Path) -> None:
     """Test that TXT processor strips whitespaces, removes empty lines and 
@@ -64,4 +65,28 @@ def test_csv_processor_cleans_data(tmp_path: Path) -> None:
         'category,total_value',
         'Electronics,150.50',
         'Books,20.00'
+        ]
+
+def test_json_processor_cleans_data(tmp_path: Path) -> None:
+    """Test that JSON processor filters invalid items and extract specific 
+    keys"""
+    
+    output_file = tmp_path / "output.json"
+    
+    processor = JsonProcessor(
+        input_file = "tests/fixtures/sample.json",
+        output_file = str(output_file)
+    )
+    
+    processor.read_data()
+    processor.process_data()
+    processor.save_data()
+    
+    with open(output_file, 'r', encoding='utf-8') as f:
+        saved_data = json.load(f)
+        
+        assert saved_data == [
+            {"id": 1, "category": "electronics"},
+            {"id": 2, "category": "unknown"},
+            {"id": 3, "category": "books"},
         ]

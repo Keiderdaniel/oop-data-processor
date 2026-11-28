@@ -39,8 +39,14 @@ A Python Command Line Interface (CLI) tool that reads, cleans, and consolidates 
 
    # Example: Process a CSV file
    python main.py --type csv --input samples/sales_report.csv --output output_data/report.csv
-   ```
+   
+   # Example: Process a JSON file
+   python main.py --type json --input samples/raw_items.json --output output_data/items.json
 
+   # Example: Process a Excel file
+   python main.py --type excel --input samples/raw_inventory.xlsx  --output output_data/inventory.xlsx
+   ```
+   
 4. **Check the help menu:**
    ```bash
    python main.py --help
