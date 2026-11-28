@@ -1,6 +1,7 @@
 import sys
 import pytest
 import json
+import pandas as pd
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -90,3 +91,21 @@ def test_json_processor_cleans_data(tmp_path: Path) -> None:
             {"id": 2, "category": "unknown"},
             {"id": 3, "category": "books"},
         ]
+        
+def test_excel_processor_cleans_data(tmp_path: Path) -> None:
+    """Test that Excel processor groups by category and sums the values"""
+    output_file = tmp_path / "output.xlsx"
+    
+    processor = ExcelProcessor(
+        input_file="tests/fixtures/sample.xlsx",
+        output_file=str(output_file)
+    )
+    
+    processor.read_data()
+    processor.process_data()
+    processor.save_data()
+    
+    output_df = pd.read_excel(output_file)
+    
+    assert output_df['category'].tolist()  == ['books', 'clothing', 'electronics']
+    assert output_df['value'].tolist() == [50, 120, 2050]
