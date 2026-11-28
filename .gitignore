@@ -27,6 +27,7 @@ __logs__/
 !tests/fixtures/*.txt
 !tests/fixtures/*.csv
 !tests/fixtures/*.json
+!test/fixtures/*.xlsx
 
 # IDE and OS files
 
