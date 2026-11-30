@@ -4,13 +4,19 @@ import sys
 import argparse
 import logging
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    filename='logs/processor.log'
-)
-
-def main():
+def configure_terminal_logging()->None:
+    stream_handler=logging.StreamHandler(sys.stderr)
+    stream_handler.setLevel(logging.WARNING)
+    logging.basicConfig(
+        handlers=[stream_handler],
+        level=logging.DEBUG,
+        format='%(asctime)s - %(levelname)s - %(name)s - %(message)s'
+    )
+    
+def main()->None:
+    
+    configure_terminal_logging()
+    
     parser = argparse.ArgumentParser(description="File Processor CLI")
     
     parser.add_argument(
@@ -31,10 +37,10 @@ def main():
         "json": JsonProcessor
     }
     
-    ProcessorClass = processors[args.type]
+    processor_class = processors[args.type]
     
     try:
-        processor = ProcessorClass(input_file=args.input, output_file=args.output)
+        processor = processor_class(input_file=args.input, output_file=args.output)
         processor.read_data()
         processor.process_data()
         processor.save_data()
