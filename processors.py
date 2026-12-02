@@ -59,6 +59,7 @@ class TxtProcessor(BaseProcessor):
             FileNotFoundError: If the input file does not exist.
         """
         try:
+            self.data=[]
             with open(self.input_file, "r", encoding="utf-8") as f:
                 for l in f:
                     self.data.append(l)
@@ -102,8 +103,14 @@ class CsvProcessor(BaseProcessor):
             FileNotFound: If the file does not exist.
         """
         try:
+            self.data=[]
             with open(self.input_file, "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
+                if (not reader.fieldnames or "category" not in reader.fieldnames 
+                or "value" not in reader.fieldnames):
+                    raise ValueError(
+                        "CSV file is missing required columns."
+                        "Please ensure the file has 'category' and 'value' headers")
                 for l in reader:
                     self.data.append(l)
         except FileNotFoundError:
@@ -197,6 +204,7 @@ class JsonProcessor(BaseProcessor):
             json.JSONDecodeError: if the file content is not valid JSON.
         """
         try:
+            self.data=[]
             with open(self.input_file, "r", encoding="utf8") as f:
                 self.data = json.load(f)
         except FileNotFoundError:
@@ -223,7 +231,7 @@ class JsonProcessor(BaseProcessor):
             }
             cleaned_data.append(new_item)
                 
-            self.processed_data = cleaned_data
+        self.processed_data = cleaned_data
             
     def save_data(self) -> None:
         """
