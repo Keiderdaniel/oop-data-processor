@@ -1,17 +1,25 @@
 
 from processors import TxtProcessor, CsvProcessor, ExcelProcessor, JsonProcessor
 import sys
+from pathlib import Path
 import argparse
 import logging
 
 def configure_terminal_logging()->None:
     stream_handler=logging.StreamHandler(sys.stderr)
     stream_handler.setLevel(logging.WARNING)
+    
+    Path('logs').mkdir(exist_ok=True)
+    
+    file_handler=logging.FileHandler('logs/application.log')
+    file_handler.setLevel(logging.DEBUG)
+    
     logging.basicConfig(
-        handlers=[stream_handler],
-        level=logging.DEBUG,
-        format='%(asctime)s - %(levelname)s - %(name)s - %(message)s'
+    handlers=[stream_handler, file_handler],
+    level=logging.DEBUG,
+    format='%(asctime)s - %(levelname)s - %(name)s - %(message)s'
     )
+
     
 def main()->None:
     
