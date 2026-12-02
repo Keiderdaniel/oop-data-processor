@@ -56,14 +56,13 @@ class TxtProcessor(BaseProcessor):
         Reads data from the TXT file and stores it in self.data.
         
         Raises:
-            FileNotFound: If the input file does not exist.
+            FileNotFoundError: If the input file does not exist.
         """
         try:
             with open(self.input_file, "r", encoding="utf-8") as f:
                 for l in f:
                     self.data.append(l)
         except FileNotFoundError:
-            logging.error(f'The file {self.input_file} was not found.')
             raise FileNotFoundError(f'The input file was not found: {self.input_file}')
                 
     def process_data(self) -> None:
@@ -89,7 +88,6 @@ class TxtProcessor(BaseProcessor):
                 for item in self.data:
                     f.write(item + "\n")
         except PermissionError:
-            logging.exception(f'Permission denied when saving to {self.output_file}')
             raise 
 
 class CsvProcessor(BaseProcessor):
@@ -109,7 +107,6 @@ class CsvProcessor(BaseProcessor):
                 for l in reader:
                     self.data.append(l)
         except FileNotFoundError:
-            logging.error(f'The file {self.input_file} was not found.')
             raise FileNotFoundError(f'The input file was not found: {self.input_file}')
             
         
@@ -152,8 +149,7 @@ class CsvProcessor(BaseProcessor):
                 for category, value in self.processed_data.items():
                     writer.writerow([category.title(), f"{value:.2f}"])
         except PermissionError:
-                logging.exception(f'Permission denied when saving to {self.output_file}')
-                raise
+                raise PermissionError(f'Permision Denied creating the output file: {self.output_file}.')
 
 class ExcelProcessor(BaseProcessor):
     """
@@ -166,16 +162,16 @@ class ExcelProcessor(BaseProcessor):
         try:
             self.data = pd.read_excel(self.input_file)
         except FileNotFoundError:
-            logging.error(f'The file {self.input_file} was not found.')
             raise FileNotFoundError(f'The input file was not found: {self.input_file}')
         except ValueError as e:
-            logging.error(f'Invalid Excel format: {e}')
             raise ValueError(f'The file is not a valid xlsx file: {self.input_file}')
  
     def process_data(self) -> None:
         """
         Processes The EXCEL data by grouping by "category" and summing "value"
         """
+        if "category" not in self.data.columns or "value" not in self.data.columns:
+            raise KeyError('The Excel file must contain "category" and "value" columns')
         self.processed_data = self.data.groupby("category")["value"].sum().reset_index()
             
     def save_data(self) -> None:
@@ -183,7 +179,10 @@ class ExcelProcessor(BaseProcessor):
         Saves the processed data to the output EXCEL file.
         """
         self._ensure_output_dir()
-        self.processed_data.to_excel(self.output_file, index=False)
+        try:
+            self.processed_data.to_excel(self.output_file, index=False)
+        except PermissionError:
+            raise PermissionError(f'Permission denied when saving to {self.output_file}')
         
 class JsonProcessor(BaseProcessor):
     """
@@ -201,38 +200,39 @@ class JsonProcessor(BaseProcessor):
             with open(self.input_file, "r", encoding="utf8") as f:
                 self.data = json.load(f)
         except FileNotFoundError:
-            logging.error(f'The file {self.input_file} was not found')
             raise FileNotFoundError(f'The file was not found: {self.input_file}')
         except json.JSONDecodeError:
-            logging.error(f'The file {self.input_file} is not a valid JSON file.')
             raise ValueError(f'Invalid JSON format in file: {self.input_file}')
             
     def process_data(self) -> None:
         """
-        Processes the JSON data by adding a "status" key to each dictionary.
+        Processes the JSON data by validating the structure, filtering invalid 
+        records, and extracting the "id" and "category" keys.
         """
-        try:
-            cleaned_data = []
-            for item in self.data:
-                if not isinstance(item, dict) or "id" not in item:
-                    continue
-                new_item = {
-                    "id": item['id'],
-                    "category": item.get("category", "unknown")
-                }
-                cleaned_data.append(new_item)
+    
+        if not isinstance(self.data, list):
+            raise ValueError('Invalid JSON structure: Must be a list.')
+        cleaned_data = []
+        for item in self.data:
+            if not isinstance(item, dict) or "id" not in item:
+                logging.warning(f'Skipped invalid JSON record: {item}')
+                continue
+            new_item = {
+                "id": item['id'],
+                "category": item.get("category", "unknown")
+            }
+            cleaned_data.append(new_item)
                 
             self.processed_data = cleaned_data
-            
-        except TypeError:
-            raise ValueError('The JSON file is not a list of dictionaries')
             
     def save_data(self) -> None:
         """
         Saves the processed data to the output JSON file.
         """
         self._ensure_output_dir()
-        
-        with open(self.output_file, "w", encoding="utf-8") as f:
-            json.dump(self.processed_data, f, indent=4)
-            
+
+        try:
+            with open(self.output_file, "w", encoding="utf-8") as f:
+                json.dump(self.processed_data, f, indent=4)
+        except PermissionError:
+            raise PermissionError(f'Permission denied when saving to {self.output_file}')

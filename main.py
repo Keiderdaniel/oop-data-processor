@@ -6,22 +6,38 @@ import argparse
 import logging
 
 def configure_terminal_logging()->None:
+    if logging.getLogger().hasHandlers():
+        return
     stream_handler=logging.StreamHandler(sys.stderr)
     stream_handler.setLevel(logging.WARNING)
+
+    handlers= [stream_handler]
     
-    Path('logs').mkdir(exist_ok=True)
+    PROJECT_DIR=Path(__file__).resolve().parent
+    LOG_DIR=PROJECT_DIR/"logs/"
+    LOG_FILE=LOG_DIR/'application.log'
+
+    error_message=None
+    try:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
     
-    file_handler=logging.FileHandler('logs/application.log')
-    file_handler.setLevel(logging.DEBUG)
+        file_handler=logging.FileHandler(LOG_FILE)
+        file_handler.setLevel(logging.DEBUG)
+        handlers.append(file_handler)
+        
+    except OSError as e:
+        error_message=str(e)
     
     logging.basicConfig(
-    handlers=[stream_handler, file_handler],
-    level=logging.DEBUG,
-    format='%(asctime)s - %(levelname)s - %(name)s - %(message)s'
-    )
+        handlers=handlers,
+        level=logging.DEBUG,
+        format='%(asctime)s - %(levelname)s - %(name)s - %(message)s'
+        )
 
-    
-def main()->None:
+    if error_message is not None:
+        logging.warning(f'File logging is disabled: %s', error_message)    
+
+def main()->int:
     
     configure_terminal_logging()
     
@@ -57,7 +73,7 @@ def main()->None:
         return 0
     
     except Exception as e:
-        logging.error(f'Failed to process {args.type.upper()} file: {e}')
+        logging.exception(f'Failed to process {args.type.upper()} file: {e}')
         print(f'Error: {e}')
         return 1
 

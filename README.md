@@ -43,7 +43,7 @@ A Python Command Line Interface (CLI) tool that reads, cleans, and consolidates 
    # Example: Process a JSON file
    python main.py --type json --input samples/raw_items.json --output output_data/items.json
 
-   # Example: Process a Excel file
+   # Example: Process an Excel file
    python main.py --type excel --input samples/raw_inventory.xlsx  --output output_data/inventory.xlsx
    ```
    
