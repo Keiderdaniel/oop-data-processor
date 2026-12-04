@@ -44,6 +44,19 @@ def test_input_equals_output_raises_error() -> None:
     with pytest.raises(ValueError, match="Input and output files cannot be the same"):
         TxtProcessor('same.txt', 'same.txt')
         
+def test_txt_repeated_reads()->None:
+    processor=TxtProcessor(
+        input_file='tests/fixtures/sample.txt',
+        output_file='output.txt'
+        )
+    
+    processor.read_data()
+    first_count=len(processor.data)
+    processor.read_data()
+    second_count=len(processor.data)
+    
+    assert first_count==second_count
+        
 def test_csv_processor_cleans_data(tmp_path: Path) -> None:
     """Test that CSV processor correctly groups categories and calculates
     totals"""
