@@ -3,6 +3,7 @@ import csv
 import pandas as pd
 import json
 import logging
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 class BaseProcessor(ABC):
@@ -130,7 +131,7 @@ class CsvProcessor(BaseProcessor):
         for item in self.data:
             try:
                 category = item["category"]
-                value = float(item["value"])
+                value = Decimal(item["value"])
                 if category in totals:
                     totals[category] = totals[category] + value
                 else:
@@ -138,9 +139,9 @@ class CsvProcessor(BaseProcessor):
             except KeyError as e:
                 logging.warning(f'Missing required column in CSV: {e}')
                 raise KeyError(f'Missing required column: {e}')
-            except ValueError:
+            except InvalidOperation:
                 logging.warning(f'Invalid value found for item {item}')
-                continue
+                raise InvalidOperation(f'Invalid value found {item}')
         self.processed_data = totals
         
     def save_data(self) -> None:
@@ -215,23 +216,32 @@ class JsonProcessor(BaseProcessor):
     def process_data(self) -> None:
         """
         Processes the JSON data by validating the structure, filtering invalid 
-        records, and extracting the "id" and "category" keys.
+        records, and aggregating the total value per category.
         """
     
         if not isinstance(self.data, list):
             raise ValueError('Invalid JSON structure: Must be a list.')
-        cleaned_data = []
+        totals = {}
         for item in self.data:
-            if not isinstance(item, dict) or "id" not in item:
-                logging.warning(f'Skipped invalid JSON record: {item}')
-                continue
-            new_item = {
-                "id": item['id'],
-                "category": item.get("category", "unknown")
-            }
-            cleaned_data.append(new_item)
+            if (not isinstance(item, dict)
+                or "id" not in item 
+                or "category" not in item 
+                or "value" not in item):
+                logging.warning(f'Invalid JSON record {item}')
+                raise ValueError(f'Invalid JSON record {item}')
+        
+            category=item['category']
+            value=Decimal(item['value'])
+            
+            if category in totals:
+                totals[category] += value
+            else:
+                totals[category] = value
                 
-        self.processed_data = cleaned_data
+        self.processed_data = [
+            {'category': cat, 'total_value': str(val)}
+            for cat, val in totals.items()
+        ]
             
     def save_data(self) -> None:
         """

@@ -2,6 +2,7 @@ import sys
 import pytest
 import json
 import pandas as pd
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -30,10 +31,17 @@ def test_txt_processor_cleans_data(tmp_path: Path) -> None:
     
     assert clean_lines == ['HELLO WORLD', 'PYTHON IS GREAT']
     
-def test_txt_processor_missing_file() -> None:
-    """Test that TXT processor raises FileNotFoundError when the input file
+    
+@pytest.mark.parametrize('processor_class, file_type', [
+    (TxtProcessor, 'txt'),
+    (CsvProcessor, 'csv'),
+    (ExcelProcessor, 'xlsx'),
+    (JsonProcessor, 'json'),
+])
+def test_processor_missing_file(processor_class, file_type) -> None:
+    """Test that all processors raise FileNotFoundError when the input file
     does not exist."""
-    processor = TxtProcessor('non_existent_file.txt', 'output.txt')
+    processor = processor_class(f'non_existent.{file_type}', f'output.{file_type}')
     with pytest.raises(FileNotFoundError):
         processor.read_data()
     
@@ -44,10 +52,16 @@ def test_input_equals_output_raises_error() -> None:
     with pytest.raises(ValueError, match="Input and output files cannot be the same"):
         TxtProcessor('same.txt', 'same.txt')
         
-def test_txt_repeated_reads()->None:
-    processor=TxtProcessor(
-        input_file='tests/fixtures/sample.txt',
-        output_file='output.txt'
+@pytest.mark.parametrize('processor_class, file_type', [
+    (TxtProcessor, 'txt'),
+    (CsvProcessor, 'csv'),
+    (JsonProcessor, 'json'),
+])
+
+def test_repeated_reads(processor_class, file_type)->None:
+    processor=processor_class(
+        input_file=f'tests/fixtures/sample.{file_type}',
+        output_file=f'output.{file_type}'
         )
     
     processor.read_data()
@@ -100,9 +114,8 @@ def test_json_processor_cleans_data(tmp_path: Path) -> None:
         saved_data = json.load(f)
         
         assert saved_data == [
-            {"id": 1, "category": "electronics"},
-            {"id": 2, "category": "unknown"},
-            {"id": 3, "category": "books"},
+            {'category': "electronics", "total_value": '180'},
+            {'category': 'books', 'total_value': '30'}
         ]
         
 def test_excel_processor_cleans_data(tmp_path: Path) -> None:

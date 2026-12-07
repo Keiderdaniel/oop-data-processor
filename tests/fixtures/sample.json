@@ -1,6 +1,6 @@
 [
     {"id": 1, "category": "electronics", "value": 100},
-    {"id": 2, "name": "missing_category_key"},
-    {"name": "no_id_key", "value": 50},
-    {"id": 3, "category": "books", "value": 20}
+    {"id": 2, "category": "electronics", "value": 80},
+    {"id": 3, "category": "books", "value": 10},
+    {"id": 4, "category": "books", "value": 20}
 ]
